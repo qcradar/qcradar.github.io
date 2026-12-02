@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Actual vs. Volumetric Parcel Weight Shipping Model | QCRadar</title>
+  <meta name="description" content="How QCRadar estimates international parcel freight using real warehouse weight records, volumetric divisors, carrier tier brackets, and post-dispatch tracking." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://qcradar.github.io/shipping-estimation-model.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Actual vs. Volumetric Parcel Weight Shipping Model | QCRadar" />
+  <meta property="og:description" content="How QCRadar estimates international parcel freight using real warehouse weight records, volumetric divisors, carrier tier brackets, and post-dispatch tracking." />
+  <meta property="og:url" content="https://qcradar.github.io/shipping-estimation-model.html" />
+  <meta property="og:site_name" content="QCRadar Open Documentation" />
+  <link rel="stylesheet" href="/assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Actual vs. Volumetric Parcel Weight Shipping Model","description":"Mathematical and empirical model behind QCRadar international shipping cost estimates and warehouse weight calibration.","author":{"@type":"Organization","name":"QCRadar","url":"https://qcradar.com/"},"mainEntityOfPage":"https://qcradar.github.io/shipping-estimation-model.html"}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-wrap">
+      <a class="brand" href="/">
+        <span class="brand-badge">QC</span>
+        <span>QCRadar Open Docs</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="/">Overview</a>
+        <a href="/fulfillment-methodology.html">Fulfillment Index</a>
+        <a href="/platform-fee-transparency.html">FX & Fees</a>
+        <a href="/shipping-estimation-model.html" aria-current="page">Shipping Model</a>
+        <a href="/qc-finder-architecture.html">QC Finder Spec</a>
+        <a href="https://qcradar.com/">QCRadar.com ↗</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <span class="eyebrow">Methodology Specification · Logistics</span>
+    <h1>Actual vs. Volumetric Parcel Weight Shipping Model</h1>
+    <p class="lead">
+      International freight quotes depend on billable weight, packaging overhead, customs channel restrictions, and carrier bracket rounding. This specification explains how the <a href="https://qcradar.com/shipping-cost">QCRadar Shipping Cost Calculator</a> and inline item estimators compute route-level shipping quotes before an item reaches the warehouse.
+    </p>
+
+    <h2>1. Billable Weight Determination</h2>
+    <p>
+      Cross-border carriers price parcels on either physical scale weight or dimensional (volumetric) weight, depending on the specific route rules:
+    </p>
+    <div class="formula-box">
+Volumetric Weight (g) = (Length_cm × Width_cm × Height_cm / Divisor) × 1000
+                        where Divisor is typically 5000, 6000, 8000, or actual-weight-only
+
+Billable Weight (g)   = Actual_Weight_g                              (for non-volumetric postal lines)
+                      = max(Actual_Weight_g, Volumetric_Weight_g)    (for volumetric air/tax-free/express lines)
+    </div>
+    <ul>
+      <li><strong>First-weight +续重 (additional-step) bracket pricing:</strong> Most cross-border lines charge a base fee for the first <code>W0</code> grams (e.g., 100g or 500g) plus a step fee for every ceiling increment <code>ΔW</code> (e.g., 100g or 500g) above <code>W0</code>, plus fuel/customs handling surcharges where applicable.</li>
+      <li><strong>Empirical warehouse measurements:</strong> Whenever indexed warehouse records include scale weight and folded/boxed dimensions for an item or category cohort, QCRadar surfaces real warehouse gram/centimeter measurements rather than generic category guesses.</li>
+      <li><strong>Voluntary community calibration:</strong> Users who submit observed post-packing weights and paid freight via optional feedback contribute to aggregated bias calibration—never personal profiling.</li>
+    </ul>
+
+    <h2>2. Route Eligibility &amp; Category Constraints</h2>
+    <p>
+      A route that appears cheapest on raw gram weight may reject parcels containing liquids, batteries, magnetism, or restricted categories, or enforce strict single-side length limits (e.g., <code>max side ≤ 60 cm</code>). On <a href="https://qcradar.com/shipping-cost">qcradar.com/shipping-cost</a>, routes are filtered by destination country, parcel weight ceiling, and item restriction flags so incompatible lines are clearly separated from eligible tax-free and express options.
+    </p>
+
+    <h2>3. Post-Dispatch Transit Milestones</h2>
+    <p>
+      Once a parcel is handed over to an international logistics provider, buyers can monitor cross-carrier scan events—from domestic warehouse outbound and export customs clearance to destination arrival and local postal handoff—using the <a href="https://qcradar.com/track">QCRadar International Parcel Tracker</a>.
+    </p>
+
+    <div class="btn-row">
+      <a class="btn btn-primary" href="https://qcradar.com/shipping-cost">Open Shipping Calculator →</a>
+      <a class="btn" href="https://qcradar.com/track">Track an International Parcel</a>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>QCRadar Open Methodology &amp; Technical Specifications</strong><br />
+        Published by <a href="https://qcradar.com/">QCRadar</a> · Source repository on <a href="https://github.com/qcradar/qcradar.github.io">GitHub</a>.
+      </div>
+      <div>
+        <a href="https://qcradar.com/qc">QC Lookup</a> ·
+        <a href="https://qcradar.com/agent-fulfillment">Fulfillment Index</a> ·
+        <a href="https://qcradar.com/platforms">Agent Directory</a> ·
+        <a href="https://qcradar.com/shipping-cost">Shipping Calculator</a> ·
+        <a href="https://qcradar.com/track">Parcel Tracker</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

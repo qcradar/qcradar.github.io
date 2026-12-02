@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agent Fulfillment Index Methodology — Cohort Turnaround & Data Hygiene | QCRadar</title>
+  <meta name="description" content="Technical specification for the QCRadar Agent Fulfillment Index: 20-day post-purchase QC batch observation cohorts, P50/P80 turnaround percentiles, pHash deduplication, and collector health gates." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://qcradar.github.io/fulfillment-methodology.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Agent Fulfillment Index Methodology — Cohort Turnaround & Data Hygiene | QCRadar" />
+  <meta property="og:description" content="Technical specification for the QCRadar Agent Fulfillment Index: 20-day post-purchase QC batch observation cohorts, P50/P80 turnaround percentiles, pHash deduplication, and collector health gates." />
+  <meta property="og:url" content="https://qcradar.github.io/fulfillment-methodology.html" />
+  <meta property="og:site_name" content="QCRadar Open Documentation" />
+  <link rel="stylesheet" href="/assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Agent Fulfillment Index — Cohort Measurement Methodology","description":"How QCRadar measures post-purchase warehouse QC batch arrival rates and turnaround times across cross-border shopping agents.","author":{"@type":"Organization","name":"QCRadar","url":"https://qcradar.com/"},"mainEntityOfPage":"https://qcradar.github.io/fulfillment-methodology.html","about":{"@type":"Dataset","name":"QCRadar Agent Fulfillment Index","url":"https://qcradar.com/agent-fulfillment"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-wrap">
+      <a class="brand" href="/">
+        <span class="brand-badge">QC</span>
+        <span>QCRadar Open Docs</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="/">Overview</a>
+        <a href="/fulfillment-methodology.html" aria-current="page">Fulfillment Index</a>
+        <a href="/platform-fee-transparency.html">FX & Fees</a>
+        <a href="/shipping-estimation-model.html">Shipping Model</a>
+        <a href="/qc-finder-architecture.html">QC Finder Spec</a>
+        <a href="https://qcradar.com/">QCRadar.com ↗</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <span class="eyebrow">Methodology Specification · v1.2</span>
+    <h1>Agent Fulfillment Index — Cohort Measurement Methodology</h1>
+    <p class="lead">
+      The live <a href="https://qcradar.com/agent-fulfillment">QCRadar Agent Fulfillment Index</a> measures warehouse inspection turnaround across cross-border shopping agents using timestamped QC photo batches. Our guiding rule is <strong>measure, do not adjudicate</strong>: we publish empirical cohort ratios and lead-time percentiles rather than subjective ratings.
+    </p>
+
+    <h2>1. Core Cohort Metric: 20-Day Post-Purchase New QC Rate</h2>
+    <p>
+      When a shopper navigates from QCRadar to purchase a specific marketplace item (identified by <code>platform + source_item_id</code>) on a shopping agent that exposes structured warehouse QC data, that event enters an observation cohort after matured window completion:
+    </p>
+    <div class="formula-box">
+Cohort Hit(item, agent, t0) = 1  if a new distinct QC batch for (item, agent)
+                                 is recorded in (t0, t0 + 20 days]
+                              0  otherwise
+
+20-Day New QC Rate(agent)   = Sum(Cohort Hit) / Total Matured Cohort Intents(agent)
+    </div>
+    <ul>
+      <li><strong>Why aggregate by platform rather than single item:</strong> Proceeding to a shopping agent page does not guarantee a completed payment, seller stock availability, or domestic courier speed. Single-item outcomes are noisy, whereas rolling platform-level cohorts across hundreds of distinct items reveal structural shifts in purchasing and warehouse intake speed.</li>
+      <li><strong>Active cohort re-verification:</strong> Because unpopular items may not be viewed organically every week, QCRadar runs scheduled post-window verification checks so unviewed items are not undercounted.</li>
+      <li><strong>Selection-bias stratification:</strong> Intents originating directly from an existing single-agent QC badge are stratified separately from general purchase intents and cart imports, preventing historical photo abundance from inflating forward fulfillment ratios.</li>
+    </ul>
+
+    <h2>2. Supplementary Indicators</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Metric</th>
+          <th>Definition</th>
+          <th>Purpose</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Days to First New QC (P50 / P80)</strong></td>
+          <td>Median and 80th-percentile elapsed days from purchase navigation to the earliest new warehouse inspection timestamp within the window</td>
+          <td>Captures typical vs. tail procurement + domestic transit + warehouse photography latency</td>
+        </tr>
+        <tr>
+          <td><strong>Recent QC Batch Activity</strong></td>
+          <td>Distinct <code>item × inspection_batch</code> count over the last 7 and 30 days compared against the agent's own multi-week baseline</td>
+          <td>Detects sudden operational slowdowns without penalizing smaller niche agents for lower absolute volume</td>
+        </tr>
+        <tr>
+          <td><strong>Collector &amp; Date Coverage Status</strong></td>
+          <td>Internal ingestion success rate and valid inspection-date coverage ratio per upstream source</td>
+          <td>Separates QCRadar collector outages or upstream schema changes from genuine warehouse slowdowns</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>3. Anti-Gaming &amp; Data Hygiene Safeguards</h2>
+    <ul>
+      <li><strong>Batch-level rather than image-count scoring:</strong> Uploading 12 angles of a single parcel counts as one inspection batch, not 12 events.</li>
+      <li><strong>Perceptual hash (pHash) deduplication &amp; date sanity bounds:</strong> Recycled historical photos or timestamps predating item listing / exceeding current UTC date are excluded from cohort credit.</li>
+      <li><strong>Collector fault immunity:</strong> If QCRadar's own proxy, rate-limit budget, or date parser drops below coverage thresholds during a window, affected periods are flagged as <em>data interrupted (collector side)</em> rather than scored against the platform.</li>
+      <li><strong>Minimum sample thresholds:</strong> Agents below minimum matured cohort size are labeled <em>insufficient sample</em> rather than ranked on high-variance ratios.</li>
+    </ul>
+
+    <h2>4. Open Participation for Shopping Agents</h2>
+    <p>
+      Shopping agents that do not yet expose structured warehouse inspection timestamps appear under <em>unverified / data not open</em> rather than receiving a synthetic score. Platform operators can review technical integration guidelines at <a href="https://qcradar.com/for-agents">qcradar.com/for-agents</a> and inspect live cohort outputs on the <a href="https://qcradar.com/agent-fulfillment">Agent Fulfillment Index</a>.
+    </p>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>QCRadar Open Methodology &amp; Technical Specifications</strong><br />
+        Published by <a href="https://qcradar.com/">QCRadar</a> · Source repository on <a href="https://github.com/qcradar/qcradar.github.io">GitHub</a>.
+      </div>
+      <div>
+        <a href="https://qcradar.com/qc">QC Lookup</a> ·
+        <a href="https://qcradar.com/agent-fulfillment">Fulfillment Index</a> ·
+        <a href="https://qcradar.com/platforms">Agent Directory</a> ·
+        <a href="https://qcradar.com/shipping-cost">Shipping Calculator</a> ·
+        <a href="https://qcradar.com/track">Parcel Tracker</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>QC Finder Browser Extension — Local Link Resolution & Privacy Spec | QCRadar</title>
+  <meta name="description" content="Technical architecture of the QCRadar QC Finder browser extension (Manifest V3): local deep-link normalization for Taobao, Weidian, 1688 and 40+ shopping agents, viewport-only checks, and minimal permissions." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://qcradar.github.io/qc-finder-architecture.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="QC Finder Browser Extension — Local Link Resolution & Privacy Spec | QCRadar" />
+  <meta property="og:description" content="Technical architecture of the QCRadar QC Finder browser extension (Manifest V3): local deep-link normalization for Taobao, Weidian, 1688 and 40+ shopping agents, viewport-only checks, and minimal permissions." />
+  <meta property="og:url" content="https://qcradar.github.io/qc-finder-architecture.html" />
+  <meta property="og:site_name" content="QCRadar Open Documentation" />
+  <link rel="stylesheet" href="/assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"QCRadar QC Finder","applicationCategory":"BrowserApplication","operatingSystem":"Chrome, Microsoft Edge, Chromium","url":"https://qcradar.com/extension","publisher":{"@type":"Organization","name":"QCRadar","url":"https://qcradar.com/"}}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-wrap">
+      <a class="brand" href="/">
+        <span class="brand-badge">QC</span>
+        <span>QCRadar Open Docs</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="/">Overview</a>
+        <a href="/fulfillment-methodology.html">Fulfillment Index</a>
+        <a href="/platform-fee-transparency.html">FX & Fees</a>
+        <a href="/shipping-estimation-model.html">Shipping Model</a>
+        <a href="/qc-finder-architecture.html" aria-current="page">QC Finder Spec</a>
+        <a href="https://qcradar.com/">QCRadar.com ↗</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <span class="eyebrow">Technical Architecture · Browser Extension</span>
+    <h1>QC Finder — Local Link Resolution &amp; Privacy Architecture</h1>
+    <p class="lead">
+      <strong>QCRadar QC Finder</strong> is a Manifest V3 browser extension for Chromium browsers (Google Chrome and Microsoft Edge) that brings <a href="https://qcradar.com/qc">QCRadar's indexed warehouse QC photos</a> and per-item shipping estimates directly onto the community threads, spreadsheets, and shopping-agent pages a user chooses to enable.
+    </p>
+
+    <h2>1. Local-First Link Normalization</h2>
+    <p>
+      Community discussions rarely share raw marketplace URLs; links are frequently wrapped inside shopping-agent product pages (across 40+ agent domains), mobile shorteners, or encoded query strings. QC Finder performs all URL parsing and canonical extraction <strong>100% locally inside the browser</strong>:
+    </p>
+    <div class="formula-box">
+Input DOM Anchor (local only)
+  └─► Parse raw Taobao / Tmall / Weidian / 1688 URL or decode shopping-agent deep link
+  └─► Extract canonical tuple: (platform ∈ {taobao, weidian, 1688}, numeric itemId)
+  └─► Transmit ONLY (platform, itemId) when scrolled into viewport or clicked
+      — NEVER host page URL, page title, DOM text, or cookies
+    </div>
+
+    <h2>2. Viewport-Scoped Queries &amp; Opt-In Site Access</h2>
+    <ul>
+      <li><strong>Zero host access at install:</strong> Site scanning relies on <code>optional_host_permissions</code>. No webpage content script runs until the user explicitly enables QC Finder on a specific origin—or uses the toolbar popup / right-click context menu via <code>activeTab</code> without granting persistent site access.</li>
+      <li><strong>Viewport gating:</strong> On user-enabled pages, detected product anchors are observed with <code>IntersectionObserver</code>. Off-screen links that the user never scrolls to are never queried unless the user opens the full-page Side Panel summary.</li>
+      <li><strong>No link hijacking:</strong> Existing links on a webpage are never rewritten or redirected. Affiliate referral parameters are attached only when a user opens the extension's agent picker and clicks a chosen shopping agent to purchase.</li>
+    </ul>
+
+    <h2>3. Manifest V3 Permission Minimization</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Permission</th>
+          <th>Exact Technical Scope</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>storage</code></td>
+          <td>Persist per-site opt-in toggles, preferred currency/destination country, and local saved items in browser storage</td>
+        </tr>
+        <tr>
+          <td><code>activeTab</code> &amp; <code>contextMenus</code></td>
+          <td>Support on-demand popup link checks and right-click <em>"Find QC with QC Finder"</em> without broad host permissions</td>
+        </tr>
+        <tr>
+          <td><code>scripting</code> + <code>optional_host_permissions</code></td>
+          <td>Register the local link-detection script strictly on user-approved origins</td>
+        </tr>
+        <tr>
+          <td><code>identity</code></td>
+          <td>Complete optional OAuth/device account connection only if the user chooses to sync saved items or track new QC alerts</td>
+        </tr>
+        <tr>
+          <td><code>api.qcradar.com</code> &amp; <code>img.qcradar.com</code></td>
+          <td>Communicate with QCRadar's own API for QC metadata/shipping quotes and load QC photo thumbnails</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>4. Web Fallback &amp; Privacy Notice</h2>
+    <p>
+      Users on mobile browsers or environments without extensions can run the exact same link, keyword, or image lookup directly at <a href="https://qcradar.com/qc">qcradar.com/qc</a>. Full extension overview and data handling disclosures are maintained at <a href="https://qcradar.com/extension">qcradar.com/extension</a> and <a href="https://qcradar.com/legal/extension-privacy">qcradar.com/legal/extension-privacy</a>.
+    </p>
+
+    <div class="btn-row">
+      <a class="btn btn-primary" href="https://qcradar.com/qc">Try Web QC Lookup →</a>
+      <a class="btn" href="https://qcradar.com/extension">Extension Overview</a>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>QCRadar Open Methodology &amp; Technical Specifications</strong><br />
+        Published by <a href="https://qcradar.com/">QCRadar</a> · Source repository on <a href="https://github.com/qcradar/qcradar.github.io">GitHub</a>.
+      </div>
+      <div>
+        <a href="https://qcradar.com/qc">QC Lookup</a> ·
+        <a href="https://qcradar.com/agent-fulfillment">Fulfillment Index</a> ·
+        <a href="https://qcradar.com/platforms">Agent Directory</a> ·
+        <a href="https://qcradar.com/shipping-cost">Shipping Calculator</a> ·
+        <a href="https://qcradar.com/track">Parcel Tracker</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shopping Agent FX Spread & Fee Transparency Framework | QCRadar</title>
+  <meta name="description" content="How QCRadar measures hidden currency conversion spreads, top-up processing fees, and warehouse storage policies across 30+ cross-border shopping agents." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://qcradar.github.io/platform-fee-transparency.html" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Shopping Agent FX Spread & Fee Transparency Framework | QCRadar" />
+  <meta property="og:description" content="How QCRadar measures hidden currency conversion spreads, top-up processing fees, and warehouse storage policies across 30+ cross-border shopping agents." />
+  <meta property="og:url" content="https://qcradar.github.io/platform-fee-transparency.html" />
+  <meta property="og:site_name" content="QCRadar Open Documentation" />
+  <link rel="stylesheet" href="/assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Shopping Agent FX Spread & Fee Transparency Framework","description":"Methodology for decomposing effective CNY conversion markups, payment rail surcharges, and warehouse terms across shopping agents.","author":{"@type":"Organization","name":"QCRadar","url":"https://qcradar.com/"},"mainEntityOfPage":"https://qcradar.github.io/platform-fee-transparency.html"}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-wrap">
+      <a class="brand" href="/">
+        <span class="brand-badge">QC</span>
+        <span>QCRadar Open Docs</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="/">Overview</a>
+        <a href="/fulfillment-methodology.html">Fulfillment Index</a>
+        <a href="/platform-fee-transparency.html" aria-current="page">FX & Fees</a>
+        <a href="/shipping-estimation-model.html">Shipping Model</a>
+        <a href="/qc-finder-architecture.html">QC Finder Spec</a>
+        <a href="https://qcradar.com/">QCRadar.com ↗</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <span class="eyebrow">Methodology Specification · Cost Analysis</span>
+    <h1>Exchange Rate Spread &amp; Agent Fee Transparency Framework</h1>
+    <p class="lead">
+      Many cross-border shopping agents advertise <code>0% service fee</code> while embedding 4%–9% currency conversion markups into their internal CNY→USD/EUR/GBP cashier rates. This document explains how <a href="https://qcradar.com/platforms">QCRadar's Shopping Agent Directory</a> and <a href="https://qcradar.com/cheapest-shopping-agent">Total Landed Cost Calculator</a> normalize fees onto a single comparable baseline.
+    </p>
+
+    <h2>1. Effective Exchange Rate Spread Formula</h2>
+    <p>
+      To compare agents fairly regardless of whether they quote <code>CNY per 1 USD</code> or <code>USD per 100 CNY</code>, QCRadar normalizes both the platform quote and the reference interbank/offshore CNY rate into <strong>foreign currency paid per 1 CNY of domestic item price</strong>:
+    </p>
+    <div class="formula-box">
+FX Spread (%) = ((Platform_Cost_Per_CNY - MidMarket_Cost_Per_CNY) / MidMarket_Cost_Per_CNY) × 100%
+    </div>
+    <p>
+      For example, if the mid-market rate is <code>1 USD = 7.24 CNY</code> (<code>$0.13812 / CNY</code>) and an agent charges <code>$0.14706 / CNY</code> (equivalent to <code>1 USD = 6.80 CNY</code>), the implicit FX spread is <strong>+6.47%</strong> before any card or wallet processing fee is applied.
+    </p>
+
+    <h2>2. Separating Automated Live Facts from Policy Sentinels</h2>
+    <p>
+      Not every platform attribute is machine-readable from a stable API endpoint. Treating brittle text scraping as unattended automation risks silently displaying stale numbers when a platform rewrites its help center. QCRadar separates platform facts into two governance tiers:
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Attribute Class</th>
+          <th>Examples</th>
+          <th>Verification Mechanism</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Live Structured Telemetry</strong></td>
+          <td>Display FX rates, route-level shipping rate tables, structured <code>storageFreePeriod</code> config keys, active shipping coupons</td>
+          <td>Scheduled probes with outlier guards and multi-agent presence alerts; stale probes retain explicit <code>as-of</code> timestamps</td>
+        </tr>
+        <tr>
+          <td><strong>Human-Verified Policy Sentinels</strong></td>
+          <td>Purchasing service fee tiers, free standard QC photo counts (item vs. parcel photos), return handling rules</td>
+          <td>Content-hash sentinels monitor upstream terms pages and trigger manual review upon change rather than blind regex overwriting</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>3. Total Landed Cost Decomposition</h2>
+    <p>
+      Cheaper international shipping on one platform can be offset by a steeper FX spread on high-value items—or vice versa on heavy, low-cost items. The <a href="https://qcradar.com/cheapest-shopping-agent">Cheapest Shopping Agent Calculator</a> evaluates total landed cost across four additive layers:
+    </p>
+    <ol>
+      <li><strong>Domestic item + domestic courier cost in CNY</strong> converted at the platform's live effective FX rate;</li>
+      <li><strong>Explicit purchasing service fee</strong> (percentage or fixed tier, if applicable);</li>
+      <li><strong>Billable international shipping fee</strong> for the target destination country and parcel weight/volume profile (see <a href="/shipping-estimation-model.html">Shipping Estimation Model</a>);</li>
+      <li><strong>Verified coupon deductions</strong> tracked on <a href="https://qcradar.com/coupons">qcradar.com/coupons</a> where eligible.</li>
+    </ol>
+
+    <div class="btn-row">
+      <a class="btn btn-primary" href="https://qcradar.com/platforms">Compare All 30+ Platforms →</a>
+      <a class="btn" href="https://qcradar.com/cheapest-shopping-agent">Run Landed Cost Simulation</a>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>QCRadar Open Methodology &amp; Technical Specifications</strong><br />
+        Published by <a href="https://qcradar.com/">QCRadar</a> · Source repository on <a href="https://github.com/qcradar/qcradar.github.io">GitHub</a>.
+      </div>
+      <div>
+        <a href="https://qcradar.com/qc">QC Lookup</a> ·
+        <a href="https://qcradar.com/agent-fulfillment">Fulfillment Index</a> ·
+        <a href="https://qcradar.com/platforms">Agent Directory</a> ·
+        <a href="https://qcradar.com/shipping-cost">Shipping Calculator</a> ·
+        <a href="https://qcradar.com/track">Parcel Tracker</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

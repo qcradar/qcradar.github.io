@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>QCRadar Open Methodology — QC Indexing, Fulfillment Benchmarks & Shipping Models</title>
+  <meta name="description" content="Public methodology notes, calculation formulas, and privacy architecture behind QCRadar cross-border shopping tools, agent fulfillment benchmarks, FX spread comparisons, and parcel shipping estimates." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://qcradar.github.io/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="QCRadar Open Methodology — QC Indexing, Fulfillment Benchmarks & Shipping Models" />
+  <meta property="og:description" content="Public methodology notes, calculation formulas, and privacy architecture behind QCRadar cross-border shopping tools, agent fulfillment benchmarks, FX spread comparisons, and parcel shipping estimates." />
+  <meta property="og:url" content="https://qcradar.github.io/" />
+  <meta property="og:site_name" content="QCRadar Open Documentation" />
+  <link rel="stylesheet" href="/assets/style.css" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","name":"QCRadar","url":"https://qcradar.com/","sameAs":["https://github.com/qcradar","https://qcradar.github.io/"]},{"@type":"WebSite","name":"QCRadar Open Methodology & Documentation","url":"https://qcradar.github.io/","publisher":{"@type":"Organization","name":"QCRadar","url":"https://qcradar.com/"}}]}</script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-wrap">
+      <a class="brand" href="/">
+        <span class="brand-badge">QC</span>
+        <span>QCRadar Open Docs</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="/" aria-current="page">Overview</a>
+        <a href="/fulfillment-methodology.html">Fulfillment Index</a>
+        <a href="/platform-fee-transparency.html">FX & Fees</a>
+        <a href="/shipping-estimation-model.html">Shipping Model</a>
+        <a href="/qc-finder-architecture.html">QC Finder Spec</a>
+        <a href="https://qcradar.com/">QCRadar.com ↗</a>
+      </nav>
+    </div>
+  </header>
+  <main class="container">
+    <span class="eyebrow">Open Documentation &amp; Research</span>
+    <h1>Measurement Standards for Cross-Border Shopping Transparency</h1>
+    <p class="lead">
+      <a href="https://qcradar.com/">QCRadar</a> indexes real warehouse quality-check (QC) inspection photos, tracks shopping-agent fulfillment lead times, measures hidden recharge exchange-rate spreads, and models international parcel freight across 30+ cross-border shopping agents. This site documents our public calculation rules, data hygiene safeguards, and client-side privacy architecture.
+    </p>
+
+    <div class="btn-row">
+      <a class="btn btn-primary" href="https://qcradar.com/">Open QCRadar Platform →</a>
+      <a class="btn" href="https://qcradar.com/agent-fulfillment">Live Agent Fulfillment Index</a>
+      <a class="btn" href="https://qcradar.com/platforms">Compare 30+ Shopping Agents</a>
+    </div>
+
+    <h2>Published Methodology Specifications</h2>
+    <div class="grid">
+      <article class="card">
+        <h3>1. Agent Fulfillment Index</h3>
+        <p>Cohort-based measurement of how frequently items purchased via a shopping agent produce new warehouse QC inspection batches within a 20-day window, alongside P50/P80 lead-time percentiles.</p>
+        <a href="/fulfillment-methodology.html">Read fulfillment specification →</a>
+      </article>
+      <article class="card">
+        <h3>2. FX Spread &amp; Fee Transparency</h3>
+        <p>Standardized decomposition of recharge exchange-rate markups relative to mid-market CNY benchmarks, payment gateway surcharges, and warehouse storage policies.</p>
+        <a href="/platform-fee-transparency.html">Read fee framework →</a>
+      </article>
+      <article class="card">
+        <h3>3. Parcel Weight &amp; Shipping Model</h3>
+        <p>How empirical warehouse parcel weights and carrier dimensional divisors determine billable freight across postal, tax-free, and express international routes.</p>
+        <a href="/shipping-estimation-model.html">Read shipping model →</a>
+      </article>
+      <article class="card">
+        <h3>4. QC Finder Privacy &amp; Link Spec</h3>
+        <p>How the Manifest V3 browser extension resolves Taobao, Weidian, 1688, and 40+ shopping-agent deep links locally without transmitting host page URLs or browsing history.</p>
+        <a href="/qc-finder-architecture.html">Read extension architecture →</a>
+      </article>
+    </div>
+
+    <h2>Core Public Tools &amp; Live Datasets</h2>
+    <p>All methodologies documented here power live, interactive reference tools on <a href="https://qcradar.com/">qcradar.com</a>:</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Tool</th>
+          <th>Primary Function</th>
+          <th>Canonical Entry</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Warehouse QC Photo Lookup</strong></td>
+          <td>Search indexed warehouse inspection photos and real parcel measurements by marketplace or agent URL</td>
+          <td><a href="https://qcradar.com/qc">qcradar.com/qc</a></td>
+        </tr>
+        <tr>
+          <td><strong>Agent Fulfillment Index</strong></td>
+          <td>Rolling cohort metrics on warehouse arrival rate, P50/P80 QC turnaround days, and collector health</td>
+          <td><a href="https://qcradar.com/agent-fulfillment">qcradar.com/agent-fulfillment</a></td>
+        </tr>
+        <tr>
+          <td><strong>Shopping Agent Comparison</strong></td>
+          <td>Side-by-side FX markup percentages, service fees, free storage periods, and supported payment methods</td>
+          <td><a href="https://qcradar.com/platforms">qcradar.com/platforms</a></td>
+        </tr>
+        <tr>
+          <td><strong>Cheapest Agent Calculator</strong></td>
+          <td>Total landed cost simulator combining item FX conversion cost and route-level shipping rates</td>
+          <td><a href="https://qcradar.com/cheapest-shopping-agent">qcradar.com/cheapest-shopping-agent</a></td>
+        </tr>
+        <tr>
+          <td><strong>International Shipping Calculator</strong></td>
+          <td>Route-level freight quotes, volumetric weight thresholds, and transit time ranges by destination country</td>
+          <td><a href="https://qcradar.com/shipping-cost">qcradar.com/shipping-cost</a></td>
+        </tr>
+        <tr>
+          <td><strong>Multi-Carrier Parcel Tracking</strong></td>
+          <td>Unified cross-border tracking timeline across origin sorting, export customs, air uplift, and last-mile delivery</td>
+          <td><a href="https://qcradar.com/track">qcradar.com/track</a></td>
+        </tr>
+        <tr>
+          <td><strong>Verified Agent Coupons</strong></td>
+          <td>Continuously verified shipping coupon codes and sign-up fee waivers across supported shopping agents</td>
+          <td><a href="https://qcradar.com/coupons">qcradar.com/coupons</a></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Editorial Independence &amp; Disclosure</h2>
+    <div class="callout">
+      <strong>Measurement, not adjudication:</strong> QCRadar does not sell placement in the <a href="https://qcradar.com/agent-fulfillment">Agent Fulfillment Index</a> and does not alter observed FX spreads or shipping quotes based on commercial partnerships. Outbound purchase links may carry referral identifiers at zero extra cost to buyers; full details are published in our <a href="https://qcradar.com/legal/affiliate-disclosure">Affiliate Disclosure</a>.
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>QCRadar Open Methodology &amp; Technical Specifications</strong><br />
+        Published by <a href="https://qcradar.com/">QCRadar</a> · Source repository on <a href="https://github.com/qcradar/qcradar.github.io">GitHub</a>.
+      </div>
+      <div>
+        <a href="https://qcradar.com/qc">QC Lookup</a> ·
+        <a href="https://qcradar.com/agent-fulfillment">Fulfillment Index</a> ·
+        <a href="https://qcradar.com/platforms">Agent Directory</a> ·
+        <a href="https://qcradar.com/shipping-cost">Shipping Calculator</a> ·
+        <a href="https://qcradar.com/track">Parcel Tracker</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
