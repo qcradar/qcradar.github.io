@@ -34,7 +34,7 @@
     </div>
   </header>
   <main class="container">
-    <span class="eyebrow">Open Datasets &amp; Code · Updated 2026-12-03</span>
+    <span class="eyebrow">Open Datasets, MCP &amp; Code · Updated 2026-12-08</span>
     <h1>Open Benchmarks &amp; Developer Utilities</h1>
     <p class="lead">
       Alongside our live reference tools on <a href="https://qcradar.com/">QCRadar</a>, we publish reproducible monthly benchmark datasets under CC BY 4.0 and zero-dependency open-source parsing utilities under the MIT license.
@@ -43,7 +43,10 @@
     <div class="btn-row">
       <a class="btn btn-primary" href="https://qcradar.com/agent-fulfillment">Live Fulfillment Index →</a>
       <a class="btn" href="https://qcradar.com/shipping-cost">Live Shipping Calculator</a>
-      <a class="btn" href="https://github.com/qcradar/shopping-agent-benchmarks">Dataset on GitHub</a>
+      <a class="btn" href="https://zenodo.org/records/24944148">Zenodo (DOI)</a>
+      <a class="btn" href="https://www.kaggle.com/datasets/qcradar/shopping-agent-fulfillment-and-shipping-benchmarks">Kaggle</a>
+      <a class="btn" href="https://huggingface.co/datasets/qcradar/shopping-agent-benchmarks">Hugging Face</a>
+      <a class="btn" href="https://github.com/qcradar/shopping-agent-benchmarks">GitHub</a>
     </div>
 
     <h2>1. December 2026 Agent Fulfillment Snapshot</h2>
@@ -105,6 +108,11 @@
     <h2>3. Open-Source URL Normalizer (<code>china-shopping-link-parser</code>)</h2>
     <p>
       To support local-first privacy tools like the <a href="https://qcradar.com/qc">QC Photo Finder</a>, we released <a href="https://github.com/qcradar/china-shopping-link-parser"><code>@qcradar/china-shopping-link-parser</code></a> (MIT). It extracts <code>(platform, itemId, canonicalUrl)</code> from Taobao, Tmall, Weidian, 1688, and shopping-agent wrappers completely offline with zero third-party dependencies.
+    </p>
+
+    <h2>4. Read-Only MCP Server &amp; Curated Agent Directory</h2>
+    <p>
+      AI assistants can query live, read-only QCRadar benchmarks via <a href="https://github.com/qcradar/qcradar-mcp-server"><code>@qcradar/mcp-server</code></a> (MIT) over Model Context Protocol stdio transport—covering <a href="https://qcradar.com/cheapest-shopping-agent">FX spread comparisons</a>, <a href="https://qcradar.com/shipping-cost">11-country freight quotes</a>, <a href="https://qcradar.com/agent-fulfillment">20-day QC turnaround metrics</a>, <a href="https://qcradar.com/coupons">active shipping vouchers</a>, and local link normalization. We also maintain a vendor-neutral ecosystem index at <a href="https://github.com/qcradar/awesome-shopping-agents"><code>awesome-shopping-agents</code></a> alongside the <a href="https://zenodo.org/records/24944148">Zenodo archive (DOI: 10.5281/zenodo.24944148)</a>.
     </p>
   </main>
   <footer class="site-footer">
